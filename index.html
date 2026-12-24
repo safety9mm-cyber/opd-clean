@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>O - P - D CLEAN | نظام نظافة وتعقيم العيادات الخارجية</title>
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #0284c7;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --warn: #b45309;
+      --bad: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--accent));
+      color: #fff;
+      padding: 18px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,.12);
+    }
+    .hdr-row {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; }
+    .brand p { margin: 2px 0 0; font-size: .85rem; opacity: .9; }
+    .hdr-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: .82rem;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: .9rem;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+    }
+    button.secondary { background: #e2e8f0; color: var(--ink); }
+    button.ghost { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+    button.danger { background: var(--bad); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    main { max-width: 1120px; margin: 20px auto; padding: 0 16px 48px; }
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    nav.tabs button {
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    nav.tabs button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: .92rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .9rem; }
+    th, td { border: 1px solid var(--border); padding: 9px 10px; text-align: right; }
+    th { background: #f8fafc; font-weight: 700; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    .b-ok { background: #dcfce7; color: var(--ok); }
+    .b-warn { background: #fef3c7; color: var(--warn); }
+    .b-bad { background: #fee2e2; color: var(--bad); }
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: .86rem;
+      color: var(--muted);
+    }
+    .hidden { display: none !important; }
+    .report-page { page-break-after: always; }
+    .report-page:last-child { page-break-after: auto; }
+    .sig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
+    .sig-box { border: 1px dashed #94a3b8; border-radius: 10px; padding: 12px; min-height: 82px; }
+    @media print {
+      header, nav.tabs, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border-color: #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-row">
+      <div class="brand">
+        <h1>O - P - D CLEAN</h1>
+        <p>نظام نظافة وتعقيم العيادات الخارجية — متابعة سحابية (بدون بيانات مرضى)</p>
+      </div>
+      <div class="hdr-actions">
+        <span class="pill" id="modeBadge">وضع المتابعة</span>
+        <span class="pill" id="syncBadge">غير متزامن</span>
+        <button class="ghost" id="btnAdminToggle" onclick="openPinModal()">دخول المشرف</button>
+        <button class="ghost hidden" id="btnLogout" onclick="logoutAdmin()">خروج المشرف</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="card status-bar no-print">
+      <div id="syncMsg">جاهز للمزامنة السحابية عبر Supabase.</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="secondary" onclick="pullFromCloud()">تحديث من السحابة</button>
+        <button class="admin-only hidden" onclick="pushStateToCloud()">حفظ للسحابة</button>
+      </div>
+    </div>
+
+    <nav class="tabs no-print">
+      <button class="active" data-tab="clinics" onclick="switchTab('clinics')">العيادات</button>
+      <button data-tab="workers" onclick="switchTab('workers')">العمال</button>
+      <button data-tab="notes" onclick="switchTab('notes')">ملاحظات الإدارة</button>
+      <button data-tab="report" onclick="switchTab('report')">التقرير الأسبوعي</button>
+    </nav>
+
+    <!-- تبويب العيادات -->
+    <section id="tab-clinics" class="card">
+      <h2>متابعة نظافة وتعقيم العيادات</h2>
+      <div class="grid admin-only hidden" style="margin-bottom:14px;">
+        <div>
+          <label>اسم العيادة / الغرفة</label>
+          <input id="clinicName" placeholder="مثال: عيادة الأسنان 1" />
+        </div>
+        <div>
+          <label>الحالة</label>
+          <select id="clinicStatus">
+            <option value="معقمة">معقمة</option>
+            <option value="قيد التنظيف">قيد التنظيف</option>
+            <option value="تحتاج متابعة">تحتاج متابعة</option>
+          </select>
+        </div>
+        <div>
+          <label>ملاحظة مختصرة</label>
+          <input id="clinicNote" placeholder="مثال: تم تعقيم الأسطح" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button onclick="addClinic()" style="width:100%;">إضافة عيادة</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>العيادة</th>
+            <th>الحالة</th>
+            <th>ملاحظة</th>
+            <th>آخر تحديث</th>
+            <th class="admin-only hidden">إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="clinicsBody"></tbody>
+      </table>
+    </section>
+
+    <!-- تبويب العمال -->
+    <section id="tab-workers" class="card hidden">
+      <h2>توزيع وتواجد العمال</h2>
+      <div class="grid admin-only hidden" style="margin-bottom:14px;">
+        <div>
+          <label>اسم العامل</label>
+          <input id="workerName" placeholder="الاسم الثلاثي" />
+        </div>
+        <div>
+          <label>الرمز / الدور</label>
+          <input id="workerRole" placeholder="مثال: CL أو EO" />
+        </div>
+        <div>
+          <label>القطاع / المناوبة</label>
+          <input id="workerShift" placeholder="صباحي / العيادات" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button onclick="addWorker()" style="width:100%;">إضافة عامل</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>العامل</th>
+            <th>الدور</th>
+            <th>القطاع / المناوبة</th>
+            <th class="admin-only hidden">إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="workersBody"></tbody>
+      </table>
+    </section>
+
+    <!-- تبويب الملاحظات -->
+    <section id="tab-notes" class="card hidden">
+      <h2>ملاحظات الإدارة والمشرف العام</h2>
+      <div class="grid" style="margin-bottom:14px;">
+        <div>
+          <label>المرسل</label>
+          <input id="noteSender" placeholder="اسم المشرف العام أو الإدارة" />
+        </div>
+        <div>
+          <label>الموقع / العيادة</label>
+          <input id="noteLoc" placeholder="مثال: انتظار العيادات" />
+        </div>
+        <div>
+          <label>النوع</label>
+          <select id="noteType">
+            <option value="ملاحظة">ملاحظة</option>
+            <option value="تنبيه">تنبيه</option>
+            <option value="إشادة">إشادة</option>
+          </select>
+        </div>
+        <div>
+          <label>الوصف</label>
+          <input id="noteDesc" placeholder="اكتب الملاحظة بوضوح..." />
+        </div>
+      </div>
+      <button onclick="sendNote()">إرسال الملاحظة للسحابة</button>
+      <table>
+        <thead>
+          <tr>
+            <th>المرسل</th>
+            <th>الموقع</th>
+            <th>النوع</th>
+            <th>الوصف</th>
+            <th>الحالة</th>
+            <th>الوقت</th>
+            <th class="admin-only hidden">تحديث</th>
+          </tr>
+        </thead>
+        <tbody id="notesBody"></tbody>
+      </table>
+    </section>
+
+    <!-- تبويب التقرير الأسبوعي (صفحتان) -->
+    <section id="tab-report" class="hidden">
+      <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="margin:0;">التقرير الأسبوعي (صفحتان)</h2>
+          <small style="color:var(--muted);">جاهز للطباعة أو الحفظ بصيغة PDF.</small>
+        </div>
+        <button onclick="window.print()">طباعة التقرير</button>
+      </div>
+
+      <div class="card report-page">
+        <h3>الصفحة 1: ملخص العيادات والعمال</h3>
+        <div class="grid" id="reportKpis"></div>
+        <table>
+          <thead>
+            <tr><th>العيادة</th><th>الحالة</th><th>الملاحظة</th></tr>
+          </thead>
+          <tbody id="reportClinicsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card report-page">
+        <h3>الصفحة 2: الملاحظات والاعتمادات الأربعة</h3>
+        <table>
+          <thead>
+            <tr><th>الموقع</th><th>النوع</th><th>الوصف</th><th>الحالة</th></tr>
+          </thead>
+          <tbody id="reportNotesBody"></tbody>
+        </table>
+        <div class="sig-grid">
+          <div class="sig-box"><strong>معد التقرير (المشرف):</strong><br/><span id="sig1"></span></div>
+          <div class="sig-box"><strong>رئيس القسم:</strong><br/><span id="sig2"></span></div>
+          <div class="sig-box"><strong>المشرف العام:</strong><br/><span id="sig3"></span></div>
+          <div class="sig-box"><strong>اعتماد الإدارة:</strong><br/><span id="sig4"></span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة رمز PIN للمشرف -->
+  <div id="pinModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px;">
+    <div class="card" style="max-width:360px; width:100%; margin:0;">
+      <h3 style="margin-top:0;">تفعيل وضع المشرف</h3>
+      <label>أدخل رمز PIN</label>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="****" />
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button onclick="verifyPin()" style="flex:1;">تأكيد</button>
+        <button class="secondary" onclick="closePinModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_SUPABASE_URL = 'https://zyiwjtekvvstlwzkkppy.supabase.co';
+    const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_Wlhjo9Hxr9_oULPbxIfV3Q_URly7NMC';
+    const ADMIN_PIN = '1402';
+
+    let isAdmin = false;
+    let state = {
+      clinics: [],
+      workers: [],
+      approvals: { prepared: '', deptHead: '', supervisor: '', admin: '' }
+    };
+    let notes = [];
+
+    function headers() {
+      return {
+        'apikey': DEFAULT_SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + DEFAULT_SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      };
+    }
+
+    function setSyncBadge(text, cls) {
+      const el = document.getElementById('syncBadge');
+      el.textContent = text;
+      el.className = 'pill';
+      if (cls) el.style.background = cls;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['clinics', 'workers', 'notes', 'report'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'report') renderReport();
+    }
+
+    function openPinModal() {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinModal').classList.remove('hidden');
+    }
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+    }
+    function verifyPin() {
+      if (document.getElementById('pinInput').value === ADMIN_PIN) {
+        isAdmin = true;
+        closePinModal();
+        applyAdminUI();
+      } else {
+        alert('رمز PIN غير صحيح');
+      }
+    }
+    function logoutAdmin() {
+      isAdmin = false;
+      applyAdminUI();
+    }
+    function applyAdminUI() {
+      document.getElementById('modeBadge').textContent = isAdmin ? 'وضع المشرف' : 'وضع المتابعة';
+      document.getElementById('btnAdminToggle').classList.toggle('hidden', isAdmin);
+      document.getElementById('btnLogout').classList.toggle('hidden', !isAdmin);
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+      renderAll();
+    }
+
+    async function pullFromCloud() {
+      setSyncBadge('جاري المزامنة...', 'rgba(2,132,199,.65)');
+      try {
+        const [sRes, nRes] = await Promise.all([
+          fetch(`${DEFAULT_SUPABASE_URL}/rest/v1/opd_state?id=eq.main&select=payload`, { headers: headers() }),
+          fetch(`${DEFAULT_SUPABASE_URL}/rest/v1/opd_notes?select=*&order=id.desc`, { headers: headers() })
+        ]);
+        if (!sRes.ok || !nRes.ok) throw new Error('تحقق من إنشاء الجداول وسياسات RLS في Supabase');
+        const sData = await sRes.json();
+        const nData = await nRes.json();
+        if (sData[0] && sData[0].payload) {
+          state = Object.assign({ clinics: [], workers: [], approvals: {} }, sData[0].payload);
+        }
+        notes = Array.isArray(nData) ? nData : [];
+        setSyncBadge('متصل بالسحابة', 'rgba(21,128,61,.75)');
+        document.getElementById('syncMsg').textContent = 'تمت المزامنة بنجاح: ' + new Date().toLocaleTimeString('ar-SA');
+        renderAll();
+      } catch (err) {
+        setSyncBadge('خطأ مزامنة', 'rgba(185,28,28,.8)');
+        document.getElementById('syncMsg').textContent = 'تعذر المزامنة: ' + err.message;
+      }
+    }
+
+    async function pushStateToCloud() {
+      if (!isAdmin) return;
+      setSyncBadge('جاري الحفظ...', 'rgba(2,132,199,.65)');
+      try {
+        const res = await fetch(`${DEFAULT_SUPABASE_URL}/rest/v1/opd_state?id=eq.main`, {
+          method: 'PATCH',
+          headers: headers(),
+          body: JSON.stringify({ payload: state, updated_at: new Date().toISOString() })
+        });
+        if (!res.ok) throw new Error('فشل حفظ الحالة');
+        setSyncBadge('محفوظ سحابياً', 'rgba(21,128,61,.75)');
+        document.getElementById('syncMsg').textContent = 'تم حفظ البيانات للسحابة: ' + new Date().toLocaleTimeString('ar-SA');
+      } catch (err) {
+        setSyncBadge('خطأ حفظ', 'rgba(185,28,28,.8)');
+        document.getElementById('syncMsg').textContent = err.message;
+      }
+    }
+
+    function addClinic() {
+      if (!isAdmin) return;
+      const name = document.getElementById('clinicName').value.trim();
+      if (!name) return;
+      state.clinics.push({
+        id: Date.now(),
+        name,
+        status: document.getElementById('clinicStatus').value,
+        note: document.getElementById('clinicNote').value.trim(),
+        updated: new Date().toLocaleString('ar-SA')
+      });
+      document.getElementById('clinicName').value = '';
+      document.getElementById('clinicNote').value = '';
+      renderAll();
+      pushStateToCloud();
+    }
+
+    function removeClinic(id) {
+      if (!isAdmin) return;
+      state.clinics = state.clinics.filter(c => c.id !== id);
+      renderAll();
+      pushStateToCloud();
+    }
+
+    function addWorker() {
+      if (!isAdmin) return;
+      const name = document.getElementById('workerName').value.trim();
+      if (!name) return;
+      state.workers.push({
+        id: Date.now(),
+        name,
+        role: document.getElementById('workerRole').value.trim() || 'CL',
+        shift: document.getElementById('workerShift').value.trim() || 'صباحي'
+      });
+      document.getElementById('workerName').value = '';
+      document.getElementById('workerRole').value = '';
+      document.getElementById('workerShift').value = '';
+      renderAll();
+      pushStateToCloud();
+    }
+
+    function removeWorker(id) {
+      if (!isAdmin) return;
+      state.workers = state.workers.filter(w => w.id !== id);
+      renderAll();
+      pushStateToCloud();
+    }
+
+    async function sendNote() {
+      const sender = document.getElementById('noteSender').value.trim() || 'الإدارة';
+      const loc = document.getElementById('noteLoc').value.trim() || 'عام';
+      const type = document.getElementById('noteType').value;
+      const desc = document.getElementById('noteDesc').value.trim();
+      if (!desc) return alert('اكتب وصف الملاحظة أولاً');
+
+      const row = {
+        id: Date.now(),
+        sender,
+        loc,
+        type,
+        desc_text: desc,
+        status: 'واردة',
+        created_at: new Date().toISOString()
+      };
+      const res = await fetch(`${DEFAULT_SUPABASE_URL}/rest/v1/opd_notes`, {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify(row)
+      });
+      if (res.ok) {
+        document.getElementById('noteDesc').value = '';
+        await pullFromCloud();
+      } else {
+        alert('تعذر إرسال الملاحظة، تأكد من جدول opd_notes وسياسات RLS.');
+      }
+    }
+
+    async function updateNoteStatus(id, status) {
+      if (!isAdmin) return;
+      const res = await fetch(`${DEFAULT_SUPABASE_URL}/rest/v1/opd_notes?id=eq.${id}`, {
+        method: 'PATCH',
+        headers: headers(),
+        body: JSON.stringify({ status })
+      });
+      if (res.ok) await pullFromCloud();
+    }
+
+    function badgeForStatus(s) {
+      if (s === 'معقمة' || s === 'تمت المعالجة' || s === 'إشادة') return 'b-ok';
+      if (s === 'تحتاج متابعة' || s === 'تنبيه') return 'b-bad';
+      return 'b-warn';
+    }
+
+    function renderAll() {
+      document.getElementById('clinicsBody').innerHTML = state.clinics.map(c => `
+        <tr>
+          <td>${c.name}</td>
+          <td><span class="badge ${badgeForStatus(c.status)}">${c.status}</span></td>
+          <td>${c.note || '-'}</td>
+          <td>${c.updated || '-'}</td>
+          <td class="admin-only ${isAdmin ? '' : 'hidden'}"><button class="danger" onclick="removeClinic(${c.id})">حذف</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="5">لا توجد عيادات مسجلة بعد.</td></tr>';
+
+      document.getElementById('workersBody').innerHTML = state.workers.map(w => `
+        <tr>
+          <td>${w.name}</td>
+          <td>${w.role}</td>
+          <td>${w.shift}</td>
+          <td class="admin-only ${isAdmin ? '' : 'hidden'}"><button class="danger" onclick="removeWorker(${w.id})">حذف</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4">لا يوجد عمال مسجلون بعد.</td></tr>';
+
+      document.getElementById('notesBody').innerHTML = notes.map(n => `
+        <tr>
+          <td>${n.sender}</td>
+          <td>${n.loc}</td>
+          <td><span class="badge ${badgeForStatus(n.type)}">${n.type}</span></td>
+          <td>${n.desc_text}</td>
+          <td>${n.status}</td>
+          <td>${new Date(n.created_at).toLocaleString('ar-SA')}</td>
+          <td class="admin-only ${isAdmin ? '' : 'hidden'}">
+            <select onchange="updateNoteStatus(${n.id}, this.value)">
+              <option ${n.status === 'واردة' ? 'selected' : ''}>واردة</option>
+              <option ${n.status === 'قيد التنفيذ' ? 'selected' : ''}>قيد التنفيذ</option>
+              <option ${n.status === 'تمت المعالجة' ? 'selected' : ''}>تمت المعالجة</option>
+            </select>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="7">لا توجد ملاحظات بعد.</td></tr>';
+    }
+
+    function renderReport() {
+      const okCount = state.clinics.filter(c => c.status === 'معقمة').length;
+      document.getElementById('reportKpis').innerHTML = `
+        <div class="card"><strong>العيادات</strong><div>${state.clinics.length}</div></div>
+        <div class="card"><strong>معقمة</strong><div>${okCount}</div></div>
+        <div class="card"><strong>العمال</strong><div>${state.workers.length}</div></div>
+        <div class="card"><strong>الملاحظات</strong><div>${notes.length}</div></div>
+      `;
+      document.getElementById('reportClinicsBody').innerHTML = state.clinics.map(c =>
+        `<tr><td>${c.name}</td><td>${c.status}</td><td>${c.note || '-'}</td></tr>`
+      ).join('') || '<tr><td colspan="3">لا توجد بيانات</td></tr>';
+      document.getElementById('reportNotesBody').innerHTML = notes.map(n =>
+        `<tr><td>${n.loc}</td><td>${n.type}</td><td>${n.desc_text}</td><td>${n.status}</td></tr>`
+      ).join('') || '<tr><td colspan="4">لا توجد ملاحظات</td></tr>';
+      document.getElementById('sig1').textContent = state.approvals.prepared || '—';
+      document.getElementById('sig2').textContent = state.approvals.deptHead || '—';
+      document.getElementById('sig3').textContent = state.approvals.supervisor || '—';
+      document.getElementById('sig4').textContent = state.approvals.admin || '—';
+    }
+
+    pullFromCloud();
+  </script>
+</body>
+</html>
