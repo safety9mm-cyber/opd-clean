@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="O-P-D CLEAN" />
+  <title>O - P - D CLEAN | نظام العيادات الخارجية</title>
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #0284c7;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --warn: #b45309;
+      --bad: #b91c1c;
+      --nav-h: 72px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.3px; }
+    .brand-sub { font-size: 0.78rem; opacity: 0.92; margin-top: 2px; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      background: rgba(0, 0, 0, 0.16);
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+    main { max-width: 1040px; margin: 0 auto; padding: 14px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 1rem; color: var(--primary-dark); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); }
+    .kpi .val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; color: var(--primary-dark); }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: var(--ink); }
+    .btn-danger { background: #fee2e2; color: var(--bad); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .pill-ok { background: #dcfce7; color: var(--ok); }
+    .pill-warn { background: #fef3c7; color: var(--warn); }
+    .pill-bad { background: #fee2e2; color: var(--bad); }
+    .floor-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .floor-tabs button.active { background: var(--primary-dark); color: #fff; }
+    .zone-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+    .zone-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fafafa;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: right; }
+    th { background: #f1f5f9; color: var(--primary-dark); }
+    .chart-box { width: 100%; overflow-x: auto; }
+    svg { width: 100%; height: 210px; background: #f8fafc; border-radius: 12px; border: 1px solid var(--border); }
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .nav-btn {
+      background: transparent;
+      border-radius: 0;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--muted);
+      font-size: 0.66rem;
+      font-weight: 700;
+    }
+    .nav-btn span.ico { font-size: 1.08rem; line-height: 1; }
+    .nav-btn.active { color: var(--primary-dark); background: #f0fdfa; border-top: 2px solid var(--primary); }
+    .toast {
+      position: fixed;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    @media print {
+      header, .bottom-nav, .no-print, .toast { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .view { display: block !important; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div>
+        <div class="brand-title">O - P - D CLEAN | العيادات الخارجية</div>
+        <div class="brand-sub">تجمع جدة الصحي الثاني • مجمع الملك عبدالله الطبي بجدة • تكامل المرافق</div>
+      </div>
+      <div class="badges">
+        <span class="badge">3 طوابق</span>
+        <span class="badge">14 مكتب إدارة</span>
+        <span class="badge">OTP + Offline</span>
+      </div>
+    </div>
+    <div class="status-bar">
+      <span id="netStatus">جاري فحص الاتصال...</span>
+      <span id="queueCount">قائمة الانتظار: 0</span>
+      <span id="roleBadge">الوضع: زائر / موظف</span>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <main>
+    <!-- 1: الرئيسية -->
+    <section id="view-home" class="view active">
+      <div class="card">
+        <h2>لوحة المتابعة الفورية</h2>
+        <div class="grid">
+          <div class="kpi"><div class="label">إجمالي البلاغات والتقييمات</div><div class="val" id="kpiTotal">0</div></div>
+          <div class="kpi"><div class="label">نسبة الجاهزية والنظافة</div><div class="val" id="kpiScore">100%</div></div>
+          <div class="kpi"><div class="label">بلاغات مفتوحة</div><div class="val" id="kpiOpen">0</div></div>
+          <div class="kpi"><div class="label">بانتظار المزامنة</div><div class="val" id="kpiQueue">0</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>إجراء سريع</h2>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="switchTab('report')">تسجيل بلاغ / تقييم جديد</button>
+          <button class="btn-secondary" onclick="switchTab('map')">استعراض خريطة العيادات</button>
+          <button class="btn-secondary" onclick="syncQueue()">مزامنة قائمة الانتظار الآن</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2: الخريطة -->
+    <section id="view-map" class="view">
+      <div class="card">
+        <h2>خريطة العيادات (3 طوابق + 14 مكتب إدارة)</h2>
+        <div class="floor-tabs" id="floorTabs"></div>
+        <div class="zone-list" id="zoneList"></div>
+      </div>
+    </section>
+
+    <!-- 3: بلاغ / تقييم -->
+    <section id="view-report" class="view">
+      <div class="card">
+        <h2>تسجيل بلاغ أو تقييم نظافة</h2>
+        <form id="reportForm">
+          <div class="row">
+            <div>
+              <label for="repFloor">الطابق / القطاع</label>
+              <select id="repFloor" required></select>
+            </div>
+            <div>
+              <label for="repZone">العيادة أو المكتب الإداري</label>
+              <select id="repZone" required></select>
+            </div>
+            <div>
+              <label for="repType">نوع السجل</label>
+              <select id="repType">
+                <option value="بلاغ نظافة">بلاغ نظافة</option>
+                <option value="تقييم زيارة">تقييم زيارة</option>
+                <option value="صيانة / مرافق">صيانة / مرافق</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="repRating">التقييم (1 - 5)</label>
+              <select id="repRating">
+                <option value="5">5 - ممتاز</option>
+                <option value="4">4 - جيد جداً</option>
+                <option value="3">3 - مقبول</option>
+                <option value="2">2 - يحتاج متابعة</option>
+                <option value="1">1 - غير مرضٍ</option>
+              </select>
+            </div>
+            <div>
+              <label for="repWorker">العامل المسؤول (اختياري)</label>
+              <input id="repWorker" placeholder="مثال: عامل قطاع أ" />
+            </div>
+          </div>
+          <div>
+            <label for="repNotes">الملاحظات</label>
+            <textarea id="repNotes" placeholder="اكتب تفاصيل الموقع أو الملاحظة..."></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn-primary">حفظ وإرسال (يدعم الأوفلاين)</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4: العمال -->
+    <section id="view-staff" class="view">
+      <div class="card">
+        <h2>متابعة العمال والورديات</h2>
+        <div class="row">
+          <div><label for="newWorkerName">اسم العامل</label><input id="newWorkerName" placeholder="الاسم الثلاثي" /></div>
+          <div><label for="newWorkerShift">الوردية</label><select id="newWorkerShift"><option>الصباحية</option><option>المسائية</option><option>الليلية</option></select></div>
+          <div><label for="newWorkerArea">النطاق</label><input id="newWorkerArea" placeholder="مثال: الدور الأرضي - العيادات" /></div>
+        </div>
+        <button class="btn-primary" onclick="addWorker()">إضافة عامل</button>
+        <div style="overflow-x:auto; margin-top:12px;">
+          <table>
+            <thead><tr><th>الاسم</th><th>الوردية</th><th>النطاق</th><th>الحالة</th></tr></thead>
+            <tbody id="workersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5: المؤشرات -->
+    <section id="view-kpi" class="view">
+      <div class="card">
+        <h2>المؤشرات ومنحنى الجودة</h2>
+        <div class="chart-box">
+          <svg id="qualityChart" viewBox="0 0 600 210" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+      <div class="card">
+        <h3>السجلات الأخيرة</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>الوقت</th><th>الموقع</th><th>النوع</th><th>التقييم</th><th>الحالة</th></tr></thead>
+            <tbody id="recordsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6: التقرير الأسبوعي -->
+    <section id="view-report-wk" class="view">
+      <div class="card">
+        <h2>التقرير الأسبوعي OPD</h2>
+        <p id="weeklySummary">جاري تجهيز الملخص الأسبوعي...</p>
+        <div class="btn-row no-print">
+          <button class="btn-primary" onclick="window.print()">طباعة / حفظ PDF</button>
+          <button class="btn-secondary" onclick="exportCSV()">تصدير CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7: المشرف والربط السحابي -->
+    <section id="view-admin" class="view">
+      <div class="card">
+        <h2>صلاحيات المشرف والربط السحابي (OTP + Code.gs)</h2>
+        <div class="row">
+          <div>
+            <label for="adminPhone">رقم الجوال أو البريد</label>
+            <input id="adminPhone" placeholder="05xxxxxxxx" />
+          </div>
+          <div>
+            <label for="otpInput">رمز التحقق OTP</label>
+            <input id="otpInput" placeholder="أدخل الرمز المرسل" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="requestOTP()">إرسال رمز OTP</button>
+          <button class="btn-primary" onclick="verifyOTP()">تفعيل صلاحية المشرف</button>
+          <button class="btn-danger" onclick="logoutAdmin()">خروج</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>إعدادات Apps Script (Catalog, Feedback, Reports)</h3>
+        <label for="gasUrl">رابط Web App الخاص بـ Code.gs</label>
+        <input id="gasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        <div class="btn-row">
+          <button class="btn-primary" onclick="saveConfig()">حفظ الرابط</button>
+          <button class="btn-secondary" onclick="syncQueue()">مزامنة الآن</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span><span>الرئيسية</span></button>
+    <button class="nav-btn" data-tab="map" onclick="switchTab('map')"><span class="ico">🗺️</span><span>الخريطة</span></button>
+    <button class="nav-btn" data-tab="report" onclick="switchTab('report')"><span class="ico">📝</span><span>بلاغ</span></button>
+    <button class="nav-btn" data-tab="staff" onclick="switchTab('staff')"><span class="ico">👷</span><span>العمال</span></button>
+    <button class="nav-btn" data-tab="kpi" onclick="switchTab('kpi')"><span class="ico">📈</span><span>المؤشرات</span></button>
+    <button class="nav-btn" data-tab="report-wk" onclick="switchTab('report-wk')"><span class="ico">📄</span><span>التقرير</span></button>
+    <button class="nav-btn" data-tab="admin" onclick="switchTab('admin')"><span class="ico">🔐</span><span>المشرف</span></button>
+  </nav>
+
+  <script>
+    const QUEUE_KEY = "opd_queue_v1";
+    const DATA_KEY = "opd_records_v1";
+    const STAFF_KEY = "opd_staff_v1";
+    const CFG_KEY = "opd_cfg_v1";
+
+    const FLOORS = {
+      "الدور الأرضي": [
+        "الاستقبال والانتظار الرئيسي", "عيادة الباطنية 1", "عيادة الباطنية 2",
+        "عيادة القلب", "مكتب إدارة العيادات 1", "مكتب إدارة العيادات 2",
+        "مكتب إدارة العيادات 3", "مكتب إدارة العيادات 4", "مكتب إدارة العيادات 5"
+      ],
+      "الدور الأول": [
+        "عيادة العظام", "عيادة الجراحة", "عيادة الأنف والأذن",
+        "مكتب إدارة العيادات 6", "مكتب إدارة العيادات 7", "مكتب إدارة العيادات 8",
+        "مكتب إدارة العيادات 9", "مكتب إدارة العيادات 10"
+      ],
+      "الدور الثاني": [
+        "عيادة النساء والولادة", "عيادة الأطفال", "عيادة الجلدية والعيون",
+        "مكتب إدارة العيادات 11", "مكتب إدارة العيادات 12", "مكتب إدارة العيادات 13",
+        "مكتب إدارة العيادات 14"
+      ]
+    };
+
+    let currentFloor = Object.keys(FLOORS)[0];
+    let pendingOtp = "";
+    let isAdmin = sessionStorage.getItem("opd_admin") === "1";
+
+    const loadJSON = (k, d) => {
+      try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(d)); }
+      catch { return d; }
+    };
+    const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.style.display = "none"; }, 2800);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      const target = document.getElementById("view-" + tab);
+      if (target) target.classList.add("active");
+      renderAll();
+    }
+
+    function initFloors() {
+      const tabs = document.getElementById("floorTabs");
+      const selFloor = document.getElementById("repFloor");
+      tabs.innerHTML = "";
+      selFloor.innerHTML = "";
+      Object.keys(FLOORS).forEach(f => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = f;
+        b.className = "btn-secondary" + (f === currentFloor ? " active" : "");
+        b.onclick = () => { currentFloor = f; renderZones(); initFloors(); };
+        tabs.appendChild(b);
+
+        const opt = document.createElement("option");
+        opt.value = f;
+        opt.textContent = f;
+        selFloor.appendChild(opt);
+      });
+      selFloor.onchange = populateZonesSelect;
+      populateZonesSelect();
+      renderZones();
+    }
+
+    function populateZonesSelect() {
+      const f = document.getElementById("repFloor").value || currentFloor;
+      const sel = document.getElementById("repZone");
+      sel.innerHTML = "";
+      (FLOORS[f] || []).forEach(z => {
+        const o = document.createElement("option");
+        o.value = z;
+        o.textContent = z;
+        sel.appendChild(o);
+      });
+    }
+
+    function renderZones() {
+      const box = document.getElementById("zoneList");
+      box.innerHTML = "";
+      (FLOORS[currentFloor] || []).forEach(z => {
+        const div = document.createElement("div");
+        div.className = "zone-item";
+        div.innerHTML = `<span>${z}</span><button class="btn-secondary" onclick="quickReport('${currentFloor}','${z}')">بلاغ</button>`;
+        box.appendChild(div);
+      });
+    }
+
+    function quickReport(floor, zone) {
+      document.getElementById("repFloor").value = floor;
+      populateZonesSelect();
+      document.getElementById("repZone").value = zone;
+      switchTab("report");
+    }
+
+    document.getElementById("reportForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const record = {
+        id: "OPD-" + Date.now(),
+        time: new Date().toLocaleString("ar-SA"),
+        floor: document.getElementById("repFloor").value,
+        zone: document.getElementById("repZone").value,
+        type: document.getElementById("repType").value,
+        rating: Number(document.getElementById("repRating").value),
+        worker: document.getElementById("repWorker").value.trim() || "غير محدد",
+        notes: document.getElementById("repNotes").value.trim(),
+        status: "محفوظ محلياً"
+      };
+      const records = loadJSON(DATA_KEY, []);
+      records.unshift(record);
+      saveJSON(DATA_KEY, records);
+
+      const queue = loadJSON(QUEUE_KEY, []);
+      queue.push({ action: "Feedback", payload: record });
+      saveJSON(QUEUE_KEY, queue);
+
+      e.target.reset();
+      populateZonesSelect();
+      showToast("تم حفظ السجل وإضافته لقائمة المزامنة");
+      syncQueue();
+      renderAll();
+    });
+
+    function addWorker() {
+      const name = document.getElementById("newWorkerName").value.trim();
+      const shift = document.getElementById("newWorkerShift").value;
+      const area = document.getElementById("newWorkerArea").value.trim() || "العيادات الخارجية";
+      if (!name) return showToast("أدخل اسم العامل");
+      const staff = loadJSON(STAFF_KEY, []);
+      staff.push({ name, shift, area, status: "على رأس العمل" });
+      saveJSON(STAFF_KEY, staff);
+      document.getElementById("newWorkerName").value = "";
+      document.getElementById("newWorkerArea").value = "";
+      renderAll();
+    }
+
+    function requestOTP() {
+      const target = document.getElementById("adminPhone").value.trim();
+      if (!target) return showToast("أدخل رقم الجوال أو البريد");
+      pendingOtp = String(Math.floor(100000 + Math.random() * 900000));
+      const cfg = loadJSON(CFG_KEY, {});
+      if (cfg.gasUrl) {
+        fetch(cfg.gasUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "OTP", target, code: pendingOtp })
+        }).catch(() => {});
+      }
+      showToast("رمز التحقق التجريبي OTP: " + pendingOtp);
+    }
+
+    function verifyOTP() {
+      const code = document.getElementById("otpInput").value.trim();
+      if (pendingOtp && code === pendingOtp) {
+        isAdmin = true;
+        sessionStorage.setItem("opd_admin", "1");
+        showToast("تم تفعيل صلاحية المشرف");
+        renderAll();
+      } else {
+        showToast("رمز OTP غير صحيح");
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      sessionStorage.removeItem("opd_admin");
+      showToast("تم تسجيل الخروج");
+      renderAll();
+    }
+
+    function saveConfig() {
+      const gasUrl = document.getElementById("gasUrl").value.trim();
+      saveJSON(CFG_KEY, { gasUrl });
+      showToast("تم حفظ رابط Code.gs");
+    }
+
+    async function syncQueue() {
+      const cfg = loadJSON(CFG_KEY, {});
+      const queue = loadJSON(QUEUE_KEY, []);
+      updateStatus();
+      if (!navigator.onLine || !cfg.gasUrl || !queue.length) return;
+      try {
+        await fetch(cfg.gasUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "sync", sheets: ["Catalog", "Feedback", "Reports"], items: queue })
+        });
+        const records = loadJSON(DATA_KEY, []).map(r => ({ ...r, status: "تمت المزامنة" }));
+        saveJSON(DATA_KEY, records);
+        saveJSON(QUEUE_KEY, []);
+        showToast("تمت مزامنة السجلات مع الجداول السحابية");
+        renderAll();
+      } catch {
+        showToast("تعذرت المزامنة، السجلات محفوظة أوفلاين");
+      }
+    }
+
+    function exportCSV() {
+      const rows = loadJSON(DATA_KEY, []);
+      const csv = ["ID,Time,Floor,Zone,Type,Rating,Worker,Status,Notes"]
+        .concat(rows.map(r => [r.id, r.time, r.floor, r.zone, r.type, r.rating, r.worker, r.status, JSON.stringify(r.notes || "")].join(",")))
+        .join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "opd-weekly-report.csv";
+      a.click();
+    }
+
+    function renderChart(records) {
+      const svg = document.getElementById("qualityChart");
+      const vals = records.slice(0, 10).reverse().map(r => (r.rating / 5) * 100);
+      const pts = vals.length ? vals : [100, 96, 98, 95, 100];
+      const step = pts.length > 1 ? 520 / (pts.length - 1) : 0;
+      const coords = pts.map((v, i) => `${40 + i * step},${180 - (v / 100) * 140}`).join(" ");
+      svg.innerHTML = `
+        <line x1="40" y1="180" x2="570" y2="180" stroke="#cbd5e1" stroke-width="2" />
+        <polyline fill="none" stroke="#0f766e" stroke-width="4" points="${coords}" />
+        ${pts.map((v, i) => `<circle cx="${40 + i * step}" cy="${180 - (v / 100) * 140}" r="5" fill="#0284c7" />`).join("")}
+      `;
+    }
+
+    function updateStatus() {
+      const q = loadJSON(QUEUE_KEY, []).length;
+      document.getElementById("netStatus").textContent = navigator.onLine ? "متصل بالشبكة" : "وضع أوفلاين";
+      document.getElementById("queueCount").textContent = "قائمة الانتظار: " + q;
+      document.getElementById("kpiQueue").textContent = q;
+      document.getElementById("roleBadge").textContent = isAdmin ? "الوضع: مشرف معتمد" : "الوضع: زائر / موظف";
+    }
+
+    function renderAll() {
+      const records = loadJSON(DATA_KEY, []);
+      const staff = loadJSON(STAFF_KEY, []);
+      const openCount = records.filter(r => r.rating <= 2).length;
+      const avg = records.length ? Math.round((records.reduce((s, r) => s + r.rating, 0) / (records.length * 5)) * 100) : 100;
+
+      document.getElementById("kpiTotal").textContent = records.length;
+      document.getElementById("kpiScore").textContent = avg + "%";
+      document.getElementById("kpiOpen").textContent = openCount;
+
+      document.getElementById("recordsTable").innerHTML = records.slice(0, 25).map(r => `
+        <tr>
+          <td>${r.time}</td>
+          <td>${r.floor} - ${r.zone}</td>
+          <td>${r.type}</td>
+          <td>${r.rating}/5</td>
+          <td><span class="pill ${r.status === "تمت المزامنة" ? "pill-ok" : "pill-warn"}">${r.status}</span></td>
+        </tr>
+      `).join("") || `<tr><td colspan="5">لا توجد سجلات بعد</td></tr>`;
+
+      document.getElementById("workersTable").innerHTML = staff.map(w => `
+        <tr><td>${w.name}</td><td>${w.shift}</td><td>${w.area}</td><td><span class="pill pill-ok">${w.status}</span></td></tr>
+      `).join("") || `<tr><td colspan="4">لم تتم إضافة عمال بعد</td></tr>`;
+
+      document.getElementById("weeklySummary").textContent =
+        `إجمالي السجلات المسجلة: ${records.length} | متوسط الجاهزية: ${avg}% | البلاغات ذات الأولوية: ${openCount}.`;
+
+      renderChart(records);
+      updateStatus();
+    }
+
+    window.addEventListener("online", () => { updateStatus(); syncQueue(); });
+    window.addEventListener("offline", updateStatus);
+
+    const cfg = loadJSON(CFG_KEY, {});
+    if (cfg.gasUrl) document.getElementById("gasUrl").value = cfg.gasUrl;
+    initFloors();
+    renderAll();
+  </script>
+</body>
+</html>
